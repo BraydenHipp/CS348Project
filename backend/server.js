@@ -1,0 +1,96 @@
+const express = require('express');
+const connectDB = require('./db');
+
+// Imports database models
+const County = require('./models/County');
+const Crop = require('./models/Crop');
+const Farmer = require('./models/Farmer');
+const Inventory = require('./models/Inventory');
+const Plot = require('./models/Plot');
+require('dotenv').config();
+const mongoose = require('mongoose');
+
+const app = express();
+app.use(express.json());
+
+// Connect to MongoDB Atlas
+connectDB();
+
+const PORT = process.env.PORT || 5001;
+
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', db: mongoose.connection.readyState === 1 });
+});
+
+// Get all farmers
+app.get('/api/farmers', async (req, res) => {
+  try {
+    const farmers = await Farmer.find().sort({ farmer_name: 1}); 
+    res.json(farmers);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error fetching from farmers'});
+  }
+});
+
+// Get all crops
+app.get('/api/crops', async (req, res) => {
+  try {
+    const crops = await Crop.find().sort({ crop_id: 1 })
+    res.json(crops);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error fetching from crops' })
+  }
+});
+
+// Get all counties
+app.get('api/counties', async (req, res) => {
+  try {
+    const counties = await County.find().sort({ county_id: 1 })
+    res.json(counties);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error fetching from counties' })
+  }
+});
+
+// Get all plots
+app.get('api/plots', async (req, res) => {
+  try {
+    const plots = await Plot.find().sort({ plot_id: 1 })
+    res.json(plots);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error fetching from plots' })
+  }
+});
+
+// Get all inventory 
+app.get('api/inventory', async (req, res) => {
+  try {
+    const inventory = await Inventory.find().sort({ crop_id: 1 })
+    res.json(inventory);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error fetching from inventory' })
+  }
+});
+
+app.post('api/plot', async (req, res) => {
+  try {
+    const {acreage, crop_id, farmer_id, total_bushels,
+           harvest_date, planting_date, county_id, plot_id
+    } = req.body;
+
+    const newPlot = new Plot( {acreage, crop_id, farmer_id, total_bushels,
+           harvest_date, planting_date, county_id, plot_id} );
+
+    const savedPlots = await newPlot.save();
+
+    res.status(201).json(savedPlots); // Success
+
+  } catch (err) {
+    res.status(400).json( {error: 'Invalid plot data'} )
+  }
+});
