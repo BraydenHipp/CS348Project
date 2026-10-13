@@ -94,3 +94,41 @@ app.post('api/plot', async (req, res) => {
     res.status(400).json( {error: 'Invalid plot data'} )
   }
 });
+
+
+app.post('api/farmers', async (req, res) => {
+  try {
+
+    const {farmer_id, farmer_name, start_year} = req.body;
+    const newFarmer = new Farmer( {farmer_id, farmer_name, start_year});
+    const savedFarmers = await newFarmer.save();
+    res.status(201).json(savedFarmers);
+  
+  } catch (err) {
+    res.status(400).json( {error: 'Invalid farmer data'} )
+  }
+})
+
+app.post('api/inventories', async(req, res) => {
+  try {
+
+    const {farmer_id, crop_id, bushels} = req.body;
+    const newInventory = new Inventory(farmer_id, crop_id, bushels);
+    const savedInventory = await newInventory.save();
+    res.status(201).json(savedInventory);
+
+  } catch (err) {
+    res.status(400).json( {error: 'Invalid inventory data'} )
+  }
+})
+
+app.post('api/crops', async(req, res) => {
+  try {
+    const {crop_id, crop_name} = req.body;
+    const newCrop = new Crop(crop_id, crop_name);
+    const savedCrops = await newCrop.save();
+    res.status(201).json(savedCrops);
+  } catch (err) {
+    res.status(400).json( {error: 'Invalid Crop data'} )
+  }
+})

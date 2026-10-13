@@ -5,7 +5,7 @@ const countySchema = new mongoose.Schema({
     type: Number,
     required: true
   },
-  count_name: {
+  county_name: {
     type: String,
     required: true,
     trim: true
