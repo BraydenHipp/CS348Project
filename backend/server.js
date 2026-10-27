@@ -18,6 +18,9 @@ connectDB();
 
 const PORT = process.env.PORT || 5001;
 
+app.get('/', (req, res) => {
+  res.send('Server is up and running');
+})
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
@@ -48,7 +51,7 @@ app.get('/api/crops', async (req, res) => {
 });
 
 // Get all counties
-app.get('api/counties', async (req, res) => {
+app.get('/api/counties', async (req, res) => {
   try {
     const counties = await County.find().sort({ county_id: 1 })
     res.json(counties);
@@ -76,6 +79,8 @@ app.get('api/inventory', async (req, res) => {
     res.status(500).json({ error: 'Server error fetching from inventory' })
   }
 });
+
+// TODO fix the post requests to not handle ID and then go over line by line how it works and take notes
 
 app.post('api/plot', async (req, res) => {
   try {
@@ -122,13 +127,24 @@ app.post('api/inventories', async(req, res) => {
   }
 })
 
-app.post('api/crops', async(req, res) => {
+app.post('/api/crops', async(req, res) => {
   try {
-    const {crop_id, crop_name} = req.body;
-    const newCrop = new Crop(crop_id, crop_name);
+    const {_id, crop_name} = req.body;
+    const newCrop = new Crop( { _id, crop_name } );
     const savedCrops = await newCrop.save();
     res.status(201).json(savedCrops);
   } catch (err) {
-    res.status(400).json( {error: 'Invalid Crop data'} )
+    res.status(400).json( { error: err.message } )
+  }
+})
+
+app.post('/api/counties', async(req, res) => {
+  try {
+    const {_id, county_name, area_sq_miles} = req.body;
+    const newCounty = new County( { _id, county_name, area_sq_miles } );
+    const savedCounty = await newCounty.save();
+    res.status(201).json(savedCounty);
+   } catch (err) {
+    res.status(400).json( { error: err.message } )
   }
 })

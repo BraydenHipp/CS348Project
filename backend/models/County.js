@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const countySchema = new mongoose.Schema({
-  county_id: {
+  _id: {
     type: Number,
     required: true
   },

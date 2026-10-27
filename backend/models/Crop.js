@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const cropSchema = new mongoose.Schema({
-  crop_id: {
+  _id: {
     type: Number,
     required: true
   },

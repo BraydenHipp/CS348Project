@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const farmerSchema = new mongoose.Schema({
-  farmer_id: {
+  _id: {
     type: Number,
     required: true
   },
