@@ -1,14 +1,11 @@
-
 import './App.css'
-
+import { FarmerContainer } from './components/FarmerContainer';
 function App() {
 
 
   return (
     <>
-    <p>
-      Welcome to your transaction tracker
-    </p>
+      <FarmerContainer></FarmerContainer>
     </>
   )
 }

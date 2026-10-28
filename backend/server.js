@@ -1,5 +1,12 @@
 const express = require('express');
 const connectDB = require('./db');
+const cors = require('cors');
+
+const app = express();
+app.use(express.json());
+
+
+app.use(cors());
 
 // Imports database models
 const County = require('./models/County');
@@ -9,10 +16,6 @@ const Inventory = require('./models/Inventory');
 const Plot = require('./models/Plot');
 require('dotenv').config();
 const mongoose = require('mongoose');
-
-const app = express();
-app.use(express.json());
-
 // Connect to MongoDB Atlas
 connectDB();
 
@@ -61,7 +64,7 @@ app.get('/api/counties', async (req, res) => {
 });
 
 // Get all plots
-app.get('api/plots', async (req, res) => {
+app.get('/api/plots', async (req, res) => {
   try {
     const plots = await Plot.find().sort({ plot_id: 1 })
     res.json(plots);
@@ -101,16 +104,16 @@ app.post('api/plot', async (req, res) => {
 });
 
 
-app.post('api/farmers', async (req, res) => {
+app.post('/api/farmers', async (req, res) => {
   try {
 
-    const {farmer_id, farmer_name, start_year} = req.body;
-    const newFarmer = new Farmer( {farmer_id, farmer_name, start_year});
+    const {_id, farmer_name, start_year} = req.body;
+    const newFarmer = new Farmer( {_id, farmer_name, start_year});
     const savedFarmers = await newFarmer.save();
     res.status(201).json(savedFarmers);
   
   } catch (err) {
-    res.status(400).json( {error: 'Invalid farmer data'} )
+    res.status(400).json( {error: err.message} )
   }
 })
 
@@ -146,5 +149,21 @@ app.post('/api/counties', async(req, res) => {
     res.status(201).json(savedCounty);
    } catch (err) {
     res.status(400).json( { error: err.message } )
+  }
+})
+
+
+app.delete('/api/farmers/:id', async (req, res) => {
+  try {
+    const deleted = await Farmer.findByIdAndDelete(req.params.id);
+
+    if (!deleted)  {
+      return res.status(404).json({error : 'Farmer not found'});
+    }
+
+    res.json({message : 'farmer deleted', farmer : deleted});
+  } catch (err) {
+      console.error(err.message)
+      res.status(400).json( {error: err.message} );
   }
 })
