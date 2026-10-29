@@ -43,6 +43,20 @@ app.get('/api/farmers', async (req, res) => {
   }
 });
 
+// Get a specific farmer 
+app.get('/api/farmers:id', async (req, res) => {
+  try {
+    const farmer = await Farmer.findById(req.params.id);
+    if (!farmer)  {
+      return res.status(404).json({error : 'Farmer not found'});
+    }
+    return res.json(farmer);
+  } catch (err) {
+    console.log(err.message);
+    res.status(400).json({error : err.message});
+  }
+});
+
 // Get all crops
 app.get('/api/crops', async (req, res) => {
   try {
@@ -163,7 +177,7 @@ app.delete('/api/farmers/:id', async (req, res) => {
 
     res.json({message : 'farmer deleted', farmer : deleted});
   } catch (err) {
-      console.error(err.message)
+      console.error(err.message);
       res.status(400).json( {error: err.message} );
   }
 })

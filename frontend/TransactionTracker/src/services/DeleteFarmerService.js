@@ -5,12 +5,12 @@ export const deleteFarmer = async (id) => {
   try {
     const response = await fetch(url, {
       method: 'DELETE'
-    })
+    });
 
     const data = response.json;
+    return data;
 
-    console.log(data);
   } catch(err) {
-    console.err('Could not delete farmer data', err)
+    console.err('Could not delete farmer data', err);
   }
 }

@@ -1,4 +1,6 @@
 import { AddFarmer } from "./AddFarmer"
+import { DeleteFarmer } from "./DeleteFarmer"
+import { UpdateFarmer } from "./UpdateFarmer"
 // in addfarmer you would add a prop if you want to send the data backup
 export function FarmerContainer() {
   return (
@@ -13,6 +15,11 @@ export function FarmerContainer() {
       <p>
         Delete Farmer By ID
       </p>
+      <DeleteFarmer/>
+      <p>
+        Update Farmer
+      </p>
+      <UpdateFarmer/>
     </div>
   )
 }
