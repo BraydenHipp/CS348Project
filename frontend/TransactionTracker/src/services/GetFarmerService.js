@@ -9,15 +9,13 @@ export const getFarmer = async (farmer_id) => {
     });
 
     if (!response.ok) {
-      console.log('Not okay');
       return -1;
     }
     const data = response.json
     console.log(data);
 
-
     return data;
   } catch (err) {
-    console.err(err.message)
+    console.error(err.message)
   }
 } 

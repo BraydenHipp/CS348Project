@@ -11,6 +11,6 @@ export const deleteFarmer = async (id) => {
     return data;
 
   } catch(err) {
-    console.err('Could not delete farmer data', err);
+    console.error('Could not delete farmer data', err);
   }
 }

@@ -57,6 +57,44 @@ app.get('/api/farmers:id', async (req, res) => {
   }
 });
 
+// TODO do a put route and do the update right
+// DONE
+app.put('/api/farmers/:id', async (req, res) => {
+  
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: "Invalid Farmer ID" });
+    }
+
+    const farmer_name = req.body.farmer_name;
+    const start_year = req.body.start_year;
+
+    const updates = {}; // object to hold the updates
+    if (typeof farmer_name === "string") {
+      updates.farmer_name = farmer_name.trim();
+    }
+    
+    if (start_year !== undefined) {
+      updates.start_year = Number(start_year);
+    }
+    // Searches for the firs field (farmer id in this case)
+    const farmer = await Farmer.findByIdAndUpdate(
+      id,
+      { $set: updates},
+      { new: true, runValidators: true }
+    );
+
+    if (!farmer) {
+      return res.status(404).json({error: "farmer not found"});
+    }
+    res.json(farmer);
+  } catch (err) {
+    res.status(400).json({error : err.message});
+  }
+})
+
 // Get all crops
 app.get('/api/crops', async (req, res) => {
   try {

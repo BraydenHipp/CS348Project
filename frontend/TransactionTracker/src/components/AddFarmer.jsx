@@ -25,7 +25,7 @@ export function AddFarmer({ onAdded }) {
     };
 
     try {
-      const saved = await addFarmer(farmer_data); // Calls the add farmer function in 'AddFarmerService'
+      const saved =  addFarmer(farmer_data); // Calls the add farmer function in 'AddFarmerService'
       // clear the inputs
       _id_ref.current.value = '';
       name_ref.current.value = '';
