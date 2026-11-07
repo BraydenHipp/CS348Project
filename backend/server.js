@@ -33,13 +33,65 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', db: mongoose.connection.readyState === 1 });
 });
 
-// Get all farmers
+// Either get all farmers or get a range based on year
+// /api/farmers or /api/farmers?min_year=2010&max_year=2020
 app.get('/api/farmers', async (req, res) => {
   try {
-    const farmers = await Farmer.find().sort({ farmer_name: 1}); 
-    res.json(farmers);
+    // these are what go into the optionally 
+    const { min_year, max_year, name} = req.query; 
+    const match = {};
+    // do the aggregation here instead
+
+    if (min_year || max_year) { // checks to see if 'min_year' or 'max_year' was set
+      match.start_year = {};
+
+      if (min_year) { // checks to see if min year was passed
+        match.start_year.$gte = Number(min_year);
+      }
+      if (max_year) {
+        match.start_year.$lte = Number(max_year);
+      }
+    }
+
+    // rejects objects and blank searches become "" and get rejected
+    if (typeof name === "string" && name.trim()) {
+      // escapes all special characters (puts a \ in front of them)
+      const safe = name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      // tells mongoDB to match farmer_name against the regex and make it case insentitive
+      match.farmer_name = { $regex: safe, $options: "i" };
+    }
+    // array destructuring
+    // is equivalent to const farmers = await Farmer.find(match).sort({ farmer_name: 1 });
+    // const stats = await Farmer.aggregate([...]);
+    const [farmers, stats] = await Promise.all([
+      Farmer.find(match).sort({ farmer_name: 1}),
+      Farmer.aggregate([
+        { $match : match},
+        { $group: {
+            _id: null,
+            count: { $sum: 1 },
+            avg_start_year: { $avg: '$start_year' }
+          }
+        }
+      ])
+    ]);
+
+    // res.json({ farmers, stats: stats[0] || { count: 0 } });
+    res.json({ farmers, stats: stats[0] || {count: 0} });
+    
   } catch (err) {
+    console.error("GET /api/farmers failed:", err);
     res.status(500).json({ error: 'Server error fetching from farmers'});
+  }
+});
+// This endpoint gets all of the start years to populate the dropdowns
+app.get('/api/farmers/start-years', async (req, res) => {
+  try {
+    const farmer_years = await Farmer.distinct('start_year')
+    res.json(farmer_years);
+  } catch (err) {
+    console.log(err.message);
+    res.status(400).json({error: err.message});
   }
 });
 
@@ -57,8 +109,7 @@ app.get('/api/farmers:id', async (req, res) => {
   }
 });
 
-// TODO do a put route and do the update right
-// DONE
+
 app.put('/api/farmers/:id', async (req, res) => {
   
   try {
@@ -134,8 +185,6 @@ app.get('api/inventory', async (req, res) => {
     res.status(500).json({ error: 'Server error fetching from inventory' })
   }
 });
-
-// TODO fix the post requests to not handle ID and then go over line by line how it works and take notes
 
 app.post('api/plot', async (req, res) => {
   try {

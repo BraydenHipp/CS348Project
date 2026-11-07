@@ -13,12 +13,12 @@ export const addFarmer = async (farmer) => {
       body: JSON.stringify(farmer)
     });
 
-    const data = await response.JSON;
+    const data = await response.json();
 
     return data;
 
   } catch(err) {
-    console.error('Could not add farmer data', err);
+    console.error('Could not add farmer data', err.message);
   }
 };
 

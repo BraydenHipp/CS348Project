@@ -1,4 +1,19 @@
-.farmer-container {
-  border-style: solid;
-  border-color: white;
+.farmer-table-container {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  border-width: 3;
 }
+
+
+.farmer-aggregate-stats {
+  padding-top: 30px;
+}
+
+.farmer-table {
+  /* margin-left: 400px;
+  margin-right: 400px; */
+}
+
+

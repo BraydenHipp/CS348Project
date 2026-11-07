@@ -11,11 +11,11 @@ export const getFarmer = async (farmer_id) => {
     if (!response.ok) {
       return -1;
     }
-    const data = response.json
-    console.log(data);
+    const data = response.json();
 
     return data;
   } catch (err) {
     console.error(err.message)
   }
 } 
+
