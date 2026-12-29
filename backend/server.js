@@ -21,6 +21,11 @@ connectDB();
 
 const PORT = process.env.PORT || 5001;
 
+// wraps inputs with '$' in a '$eq' operator essentially removing any meaning in the original query
+mongoose.set('sanitizeFilter', true);
+// also mention how the schema for the documents auto deny certain queries
+
+
 app.get('/', (req, res) => {
   res.send('Server is up and running');
 })
@@ -53,13 +58,7 @@ app.get('/api/farmers', async (req, res) => {
       }
     }
 
-    // rejects objects and blank searches become "" and get rejected
-    if (typeof name === "string" && name.trim()) {
-      // escapes all special characters (puts a \ in front of them)
-      const safe = name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      // tells mongoDB to match farmer_name against the regex and make it case insentitive
-      match.farmer_name = { $regex: safe, $options: "i" };
-    }
+ 
     // array destructuring
     // is equivalent to const farmers = await Farmer.find(match).sort({ farmer_name: 1 });
     // const stats = await Farmer.aggregate([...]);
@@ -204,7 +203,7 @@ app.post('api/plot', async (req, res) => {
   }
 });
 
-
+// Used to add a new farmer
 app.post('/api/farmers', async (req, res) => {
   try {
 

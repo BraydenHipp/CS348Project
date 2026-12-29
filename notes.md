@@ -1,0 +1,4 @@
+- Mention the sanitization done in the express routes 
+- talk about the indexes in mongo DB atlas
+- talk about a system where if someone is reading or writing to a table it lokcs it, increases data accuracy but decreases speed
+- talk about how you used AI in the project

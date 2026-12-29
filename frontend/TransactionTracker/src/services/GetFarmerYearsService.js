@@ -19,4 +19,4 @@ export const getFarmerYears = async () => {
   }
 }
 
-getFarmerYears();
+
